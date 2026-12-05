@@ -23,6 +23,7 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force -Path package | Out-Null
           Copy-Item build/Release/zero_zombie.exe package/
+          if (Test-Path assets) { Copy-Item assets package/assets -Recurse }
           if (Test-Path README.md) { Copy-Item README.md package/ }
           Compress-Archive -Path package/* -DestinationPath zero-zombie-windows-x64.zip -Force
       - name: Upload Windows build
