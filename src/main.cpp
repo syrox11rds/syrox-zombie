@@ -7,7 +7,7 @@
 namespace {
 constexpr int SCREEN_W = 1280;
 constexpr int SCREEN_H = 800;
-constexpr float PI = 3.14159265358979323846f;
+constexpr float ZERO_PI = 3.14159265358979323846f;
 
 float Clamp01(float v) { return std::clamp(v, 0.0f, 1.0f); }
 float Length(Vector2 v) { return std::sqrt(v.x*v.x + v.y*v.y); }
@@ -92,7 +92,7 @@ int main() {
     auto spawnWave = [&]() {
         // Exactly three archetypes per wave: one thin, one regular, one heavy.
         for (int type=0; type<3; ++type) {
-            const float a = (2.0f*PI*type/3.0f) + GetRandomValue(-20,20)*0.01f;
+            const float a = (2.0f*ZERO_PI*type/3.0f) + GetRandomValue(-20,20)*0.01f;
             const float r = (float)GetRandomValue(300,380);
             Vector2 p{player.x+std::cos(a)*r, player.y+std::sin(a)*r};
             p.x = std::clamp(p.x, 40.0f, (float)GetScreenWidth()-40.0f);
