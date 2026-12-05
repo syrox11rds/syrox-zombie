@@ -90,24 +90,19 @@ void DrawObstacle(const Obstacle& o) {
         DrawLine((int)r.x+8,(int)(r.y+r.height-8),(int)(r.x+r.width-8),(int)r.y+8,Color{61,49,38,255});
     }
 }
-void DrawSurvivor(Vector2 p,Vector2 aim,float anim,bool moving,bool firing) {
-    float bob=moving?std::sin(anim*11)*2.2f:std::sin(anim*2)*.7f;
-    DrawEllipse((int)p.x,(int)(p.y+13),18,9,Color{15,17,15,100});
-    DrawCircleV({p.x,p.y+bob},15,Color{26,31,32,255});
-    DrawCircleV({p.x,p.y-2+bob},12,Color{63,91,105,255});
-    DrawCircleV({p.x,p.y-5+bob},8,Color{89,117,127,255});
-    float a=std::atan2(aim.y,aim.x), ca=std::cos(a),sa=std::sin(a);
-    Vector2 side{-sa,ca};
-    Vector2 shoulder=Add(p,{ca*5+side.x*7,sa*5+side.y*7+bob});
-    Vector2 hand=Add(p,{ca*20+side.x*5,sa*20+side.y*5+bob});
-    DrawLineEx(shoulder,hand,7,Color{73,92,99,255});
-    DrawCircleV(hand,3.8f,Color{190,160,130,255});
-    Vector2 muzzle=Add(p,{ca*(firing?34:30),sa*(firing?34:30)});
-    Vector2 butt=Add(p,{ca*8-side.x*2,sa*8-side.y*2+bob});
-    DrawLineEx(butt,muzzle,7,Color{34,39,39,255});
-    DrawLineEx(Add(butt,{side.x*2,side.y*2}),Add(muzzle,{side.x*2,side.y*2}),2,Color{105,112,108,255});
-    DrawCircleV({p.x-ca*5,p.y-8+bob},5,Color{183,147,113,255});
-    DrawLineEx({p.x-ca*9-2,p.y-10+bob},{p.x-ca*1,p.y-10+bob},3,Color{35,42,43,255});
+void DrawSurvivor(Texture2D sheet, Vector2 p, Vector2 aim, float anim,
+                  bool moving, bool firing, bool reloading, bool crouching) {
+    DrawEllipse((int)p.x,(int)(p.y+18),21,9,Color{12,14,13,125});
+    const int columns=14, rows=7;
+    const float cw=(float)sheet.width/columns, ch=(float)sheet.height/rows;
+    int row = firing ? 3 : reloading ? 4 : crouching ? 4 : moving ? 1 : 0;
+    int frames = row==0 ? 4 : 14;
+    int frame = (int)(anim*(row==1?10.0f:row==3?15.0f:7.0f))%frames;
+    Rectangle src{frame*cw,row*ch,cw,ch};
+    if (aim.x < 0) { src.x += src.width; src.width = -src.width; }
+    float scale = crouching ? 0.47f : 0.52f;
+    Rectangle dst{p.x,p.y+3,cw*scale,ch*scale};
+    DrawTexturePro(sheet,src,dst,{dst.width/2,dst.height/2},0,WHITE);
 }
 void DrawZombie(const Zombie& z) {
     float swing=std::sin(z.anim*8)*5;
@@ -135,6 +130,12 @@ int main() {
     SetConfigFlags(FLAG_WINDOW_RESIZABLE | FLAG_VSYNC_HINT);
     InitWindow(W,H,"ZERO // DEAD ZONE");
     SetTargetFPS(120); SetExitKey(KEY_NULL);
+    Image shortImage=LoadImage("assets/photo_2026-12-06_01-16-29.jpg");
+    Image longImage=LoadImage("assets/photo_2026-12-06_01-16-36.jpg");
+    Texture2D playerSheets[2]{};
+    if (shortImage.data) { ImageAlphaClear(&shortImage,Color{27,27,27,255},0.22f,0); playerSheets[0]=LoadTextureFromImage(shortImage); UnloadImage(shortImage); }
+    if (longImage.data) { ImageAlphaClear(&longImage,Color{27,27,27,255},0.22f,0); playerSheets[1]=LoadTextureFromImage(longImage); UnloadImage(longImage); }
+    int selectedCharacter=0;
     Screen screen=Screen::Menu;
     Camera2D camera{}; camera.offset={(float)GetScreenWidth()/2,(float)GetScreenHeight()/2}; camera.zoom=1.0f;
     Vector2 player{WORLD_W/2,WORLD_H/2};
@@ -185,6 +186,7 @@ int main() {
             }
         } else {
             if(IsKeyPressed(KEY_ESCAPE)) screen=Screen::Menu;
+            if(IsKeyPressed(KEY_C)) selectedCharacter=1-selectedCharacter;
             if(IsKeyPressed(KEY_ONE)) selected=0;
             if(IsKeyPressed(KEY_TWO)) selected=1;
             Gun& active=guns[selected];
@@ -250,7 +252,13 @@ int main() {
         for(const auto&b:bullets){DrawLineEx(b.p,Sub(b.p,Mul(Norm(b.v),17)),3,Color{255,220,145,220});}
         for(const auto&z:zombies)DrawZombie(z);
         Vector2 worldMouse=GetScreenToWorld2D(GetMousePosition(),camera);
-        DrawSurvivor(player,Norm(Sub(worldMouse,player)),anim,screen==Screen::Playing&& (IsKeyDown(KEY_W)||IsKeyDown(KEY_A)||IsKeyDown(KEY_S)||IsKeyDown(KEY_D)),muzzle);
+        bool playerMoving=screen==Screen::Playing&&(IsKeyDown(KEY_W)||IsKeyDown(KEY_A)||IsKeyDown(KEY_S)||IsKeyDown(KEY_D));
+        bool playerCrouching=screen==Screen::Playing&&IsKeyDown(KEY_LEFT_CONTROL);
+        if(playerSheets[selectedCharacter].id!=0)
+            DrawSurvivor(playerSheets[selectedCharacter],player,Norm(Sub(worldMouse,player)),anim,
+                         playerMoving,muzzle,gun.reloading,playerCrouching);
+        else
+            DrawCircleV(player,15,Color{82,112,122,255});
         for(const auto&p:particles){unsigned char a=(unsigned char)(255*Clamp(p.life/p.maxLife,0,1));DrawCircleV(p.p,p.size,p.color.a==255?Alpha(p.color,a):p.color);}
         EndMode2D();
         DrawRectangle(0,0,sw,72,Color{12,15,16,245});
@@ -292,5 +300,7 @@ int main() {
         }
         EndDrawing();
     }
+    if(playerSheets[0].id) UnloadTexture(playerSheets[0]);
+    if(playerSheets[1].id) UnloadTexture(playerSheets[1]);
     CloseWindow();return 0;
 }
