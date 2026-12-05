@@ -133,8 +133,8 @@ int main() {
     Image shortImage=LoadImage("assets/photo_2026-12-06_01-16-29.jpg");
     Image longImage=LoadImage("assets/photo_2026-12-06_01-16-36.jpg");
     Texture2D playerSheets[2]{};
-    if (shortImage.data) { ImageAlphaClear(&shortImage,Color{27,27,27,255},0.22f,0); playerSheets[0]=LoadTextureFromImage(shortImage); UnloadImage(shortImage); }
-    if (longImage.data) { ImageAlphaClear(&longImage,Color{27,27,27,255},0.22f,0); playerSheets[1]=LoadTextureFromImage(longImage); UnloadImage(longImage); }
+    if (shortImage.data) { ImageAlphaClear(&shortImage,Color{27,27,27,255},0.22f); playerSheets[0]=LoadTextureFromImage(shortImage); UnloadImage(shortImage); }
+    if (longImage.data) { ImageAlphaClear(&longImage,Color{27,27,27,255},0.22f); playerSheets[1]=LoadTextureFromImage(longImage); UnloadImage(longImage); }
     int selectedCharacter=0;
     Screen screen=Screen::Menu;
     Camera2D camera{}; camera.offset={(float)GetScreenWidth()/2,(float)GetScreenHeight()/2}; camera.zoom=1.0f;
