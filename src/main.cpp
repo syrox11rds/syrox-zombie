@@ -69,7 +69,7 @@ void DrawFloor(Vector2 center) {
     for(int y=sy;y<sy+1500;y+=96) for(int x=sx;x<sx+1800;x+=96) {
         DrawRectangle(x,y,94,94,((x/96+y/96)&1)?Color{49,55,50,255}:Color{53,58,52,255});
         DrawLine(x,y,x+94,y,Color{59,64,57,110});
-        if(((x*13+y*7)%11)==0) DrawCircle(x+GetRandomValue(8,85),y+GetRandomValue(8,85),2,Color{78,72,61,100});
+        if(((x*13+y*7)%11)==0) DrawCircle(x+8+((x*17+y*3)&63),y+8+((x*5+y*19)&63),2,Color{78,72,61,100});
     }
 }
 void DrawObstacle(const Obstacle& o) {
@@ -107,7 +107,7 @@ void DrawSurvivor(Vector2 p,Vector2 aim,float anim,bool moving,bool firing) {
     DrawLineEx(butt,muzzle,7,Color{34,39,39,255});
     DrawLineEx(Add(butt,{side.x*2,side.y*2}),Add(muzzle,{side.x*2,side.y*2}),2,Color{105,112,108,255});
     DrawCircleV({p.x-ca*5,p.y-8+bob},5,Color{183,147,113,255});
-    DrawArc((int)(p.x-ca*5),(int)(p.y-8+bob),5,5,180,360,8,Color{35,42,43,255});
+    DrawLineEx({p.x-ca*9-2,p.y-10+bob},{p.x-ca*1,p.y-10+bob},3,Color{35,42,43,255});
 }
 void DrawZombie(const Zombie& z) {
     float swing=std::sin(z.anim*8)*5;
